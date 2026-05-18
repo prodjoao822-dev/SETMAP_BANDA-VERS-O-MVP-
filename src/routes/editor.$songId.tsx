@@ -1229,20 +1229,37 @@ function EditorPage() {
                 <button onClick={() => setShareOpen(false)} className="text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
               </div>
               <p className="text-xs text-muted-foreground mb-4">
-                Compartilhe este link com sua banda. Eles poderão visualizar o arranjo em modo leitura, sem precisar de conta.
+                Compartilhe com sua banda. Eles poderão visualizar o arranjo em modo leitura, sem precisar de conta.
               </p>
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-1 border border-border">
-                <span className="text-xs font-mono text-brand-cyan/80 flex-1 truncate">{shareUrl}</span>
-                <button
-                  onClick={() => { navigator.clipboard.writeText(shareUrl); toast.success("Link copiado!"); }}
-                  className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-2 hover:bg-surface-3 text-xs font-semibold transition"
-                >
-                  <Copy className="size-3" /> Copiar
-                </button>
+              {/* Permanent link (Supabase-backed) */}
+              <div className="mb-3">
+                <p className="text-[10px] text-muted-foreground mb-1.5 font-medium">Link permanente</p>
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-1 border border-brand-cyan/20">
+                  {(() => { const permUrl = `${window.location.origin}/song/${song?.id}`; return (<>
+                    <span className="text-xs font-mono text-brand-cyan/80 flex-1 truncate">{permUrl}</span>
+                    <button
+                      onClick={() => { navigator.clipboard.writeText(permUrl); toast.success("Link copiado!"); }}
+                      className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-2 hover:bg-surface-3 text-xs font-semibold transition"
+                    >
+                      <Copy className="size-3" /> Copiar
+                    </button>
+                  </>); })()}
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 mt-1">Sempre atualizado. Requer conexão.</p>
               </div>
-              <div className="mt-3 flex items-start gap-2 text-[10px] text-muted-foreground">
-                <ChevronDown className="size-3 mt-0.5 shrink-0 rotate-[-90deg] text-brand-cyan/50" />
-                O link contém todos os dados do arranjo e funciona em qualquer dispositivo, mesmo sem internet.
+              {/* Static token link (works offline) */}
+              <div>
+                <p className="text-[10px] text-muted-foreground mb-1.5 font-medium">Link estático (snapshot)</p>
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-1 border border-border">
+                  <span className="text-xs font-mono text-white/40 flex-1 truncate">{shareUrl}</span>
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(shareUrl); toast.success("Link copiado!"); }}
+                    className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-2 hover:bg-surface-3 text-xs font-semibold transition"
+                  >
+                    <Copy className="size-3" /> Copiar
+                  </button>
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 mt-1">Dados embutidos no link. Funciona offline.</p>
               </div>
               <button
                 onClick={() => setShareOpen(false)}

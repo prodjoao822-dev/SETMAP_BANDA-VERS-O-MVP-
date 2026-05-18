@@ -48,7 +48,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sb.auth.getSession().then(async ({ data: { session } }) => {
       if (session?.user) {
         const pub = await fetchProfile(session.user.id, session.user.email ?? '');
-        if (pub) { setCurrentUser(pub); setUser(pub); }
+        if (pub) {
+          setCurrentUser(pub);
+          setUser(pub);
+          loadFromCloud().catch(() => {});
+        }
       }
       setLoading(false);
     });

@@ -19,6 +19,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SetlistsIndexRouteImport } from './routes/setlists.index'
 import { Route as ViewTokenRouteImport } from './routes/view.$token'
 import { Route as StageSongIdRouteImport } from './routes/stage.$songId'
+import { Route as SongSongIdRouteImport } from './routes/song.$songId'
 import { Route as SetlistsIdRouteImport } from './routes/setlists.$id'
 import { Route as EditorSongIdRouteImport } from './routes/editor.$songId'
 
@@ -72,6 +73,11 @@ const StageSongIdRoute = StageSongIdRouteImport.update({
   path: '/stage/$songId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SongSongIdRoute = SongSongIdRouteImport.update({
+  id: '/song/$songId',
+  path: '/song/$songId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SetlistsIdRoute = SetlistsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/snapshots': typeof SnapshotsRoute
   '/editor/$songId': typeof EditorSongIdRoute
   '/setlists/$id': typeof SetlistsIdRoute
+  '/song/$songId': typeof SongSongIdRoute
   '/stage/$songId': typeof StageSongIdRoute
   '/view/$token': typeof ViewTokenRoute
   '/setlists/': typeof SetlistsIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/snapshots': typeof SnapshotsRoute
   '/editor/$songId': typeof EditorSongIdRoute
   '/setlists/$id': typeof SetlistsIdRoute
+  '/song/$songId': typeof SongSongIdRoute
   '/stage/$songId': typeof StageSongIdRoute
   '/view/$token': typeof ViewTokenRoute
   '/setlists': typeof SetlistsIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/snapshots': typeof SnapshotsRoute
   '/editor/$songId': typeof EditorSongIdRoute
   '/setlists/$id': typeof SetlistsIdRoute
+  '/song/$songId': typeof SongSongIdRoute
   '/stage/$songId': typeof StageSongIdRoute
   '/view/$token': typeof ViewTokenRoute
   '/setlists/': typeof SetlistsIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/editor/$songId'
     | '/setlists/$id'
+    | '/song/$songId'
     | '/stage/$songId'
     | '/view/$token'
     | '/setlists/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/editor/$songId'
     | '/setlists/$id'
+    | '/song/$songId'
     | '/stage/$songId'
     | '/view/$token'
     | '/setlists'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/editor/$songId'
     | '/setlists/$id'
+    | '/song/$songId'
     | '/stage/$songId'
     | '/view/$token'
     | '/setlists/'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SnapshotsRoute: typeof SnapshotsRoute
   EditorSongIdRoute: typeof EditorSongIdRoute
+  SongSongIdRoute: typeof SongSongIdRoute
   StageSongIdRoute: typeof StageSongIdRoute
   ViewTokenRoute: typeof ViewTokenRoute
 }
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StageSongIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/song/$songId': {
+      id: '/song/$songId'
+      path: '/song/$songId'
+      fullPath: '/song/$songId'
+      preLoaderRoute: typeof SongSongIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/setlists/$id': {
       id: '/setlists/$id'
       path: '/$id'
@@ -294,19 +314,10 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SnapshotsRoute: SnapshotsRoute,
   EditorSongIdRoute: EditorSongIdRoute,
+  SongSongIdRoute: SongSongIdRoute,
   StageSongIdRoute: StageSongIdRoute,
   ViewTokenRoute: ViewTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

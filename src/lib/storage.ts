@@ -1,6 +1,11 @@
 import type { Song, ArrangementBlock, Setlist } from './mock-data';
 import { songs as seedSongs, activity as seedActivity, setlists as seedSetlists } from './mock-data';
 
+// True when Supabase env vars are present — data comes from cloud, not seed
+const supabaseEnabled = Boolean(
+  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY,
+);
+
 export interface User {
   id: string;
   name: string;
@@ -72,14 +77,17 @@ function uid(): string {
 
 export function initStorage(): void {
   if (!isClient()) return;
-  if (!localStorage.getItem(K.songs)) write(K.songs, seedSongs);
-  if (!localStorage.getItem(K.snapshots)) write(K.snapshots, []);
-  if (!localStorage.getItem(K.activity)) {
-    write(K.activity, seedActivity.map(a => ({ ...a, id: uid(), timestamp: Date.now() })));
+  // When Supabase is active, do NOT seed demo data — real data comes from cloud.
+  // Only seed when running offline/without Supabase (local dev fallback).
+  if (!supabaseEnabled) {
+    if (!localStorage.getItem(K.songs)) write(K.songs, seedSongs);
+    if (!localStorage.getItem(K.activity)) {
+      write(K.activity, seedActivity.map(a => ({ ...a, id: uid(), timestamp: Date.now() })));
+    }
+    if (!localStorage.getItem(K.setlists)) write(K.setlists, seedSetlists);
   }
-  if (!localStorage.getItem(K.setlists)) write(K.setlists, seedSetlists);
+  if (!localStorage.getItem(K.snapshots)) write(K.snapshots, []);
   if (!localStorage.getItem(K.users)) {
-    // Seed a demo account so first-time visitors can log in immediately
     const demo: User = {
       id: uid(),
       name: 'Lucas Andrade',
@@ -119,7 +127,11 @@ export function setCurrentUser(user: PublicUser | null): void {
 // ─── Songs ───────────────────────────────────────────────────────────────────
 
 export function getSongs(): Song[] {
-  return read<Song[]>(K.songs, seedSongs);
+  return read<Song[]>(K.songs, supabaseEnabled ? [] : seedSongs);
+}
+
+export function replaceSongs(songs: Song[]): void {
+  write(K.songs, songs);
 }
 
 export function getSongById(id: string): Song | null {
@@ -205,7 +217,15 @@ export function getActivity(): ActivityEntry[] {
 // ─── Setlists ─────────────────────────────────────────────────────────────────
 
 export function getSetlists(): Setlist[] {
-  return read<Setlist[]>(K.setlists, []);
+  return read<Setlist[]>(K.setlists, supabaseEnabled ? [] : []);
+}
+
+export function replaceSetlists(setlists: Setlist[]): void {
+  write(K.setlists, setlists);
+}
+
+export function replaceSnapshots(snapshots: Snapshot[]): void {
+  write(K.snapshots, snapshots);
 }
 
 export function getSetlistById(id: string): Setlist | null {
